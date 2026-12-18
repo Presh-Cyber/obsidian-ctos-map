@@ -22,7 +22,7 @@ const DEFAULTS = {
   bg: 'black', cityDim: 85, mapImage: '', cityScan: true, cityMarks: true, gridStrength: 35, gridFollow: false, scanlines: true, vignette: true, hatch: true, glitch: true, glitchRate: 30, rings: false,
   drift: 40, pulseRecent: true, brackets: true, tourSec: 6,
   groupBy: 'folder', layout: 'network', maxNodes: 500, exclude: ['04 Knowledge/Delta Vault', '04 Knowledge/Delta Playbooks', '99 Archive'], showDirLinks: true,
-  names: 'near', labelSize: 10, hoverCard: true, openIn: 'tab', showRecent: true, showActivity: true, showVault: true, showBars: true,
+  collapsed: {}, names: 'near', labelSize: 10, hoverCard: true, openIn: 'tab', showRecent: true, showActivity: true, showVault: true, showBars: true,
 };
 const SETTINGS = [
   ['SYSTEM', 'Colours', { k: 'palette', n: 'Palette', t: 'choice', o: Object.entries(PALETTES).map(([v, p]) => [v, p.n]) }],
@@ -181,7 +181,7 @@ class CtosView extends ItemView {
     this.setEl = h('div', 'ctos-set', null, ui); this.buildSettings();
     this.helpEl = h('div', 'ctos-help', null, this.contentEl);
     const hb = h('div', '', null, this.helpEl);
-    [['/', 'Search notes'], ['O', 'Cycle layout view'], ['A', 'Auto tour of folders'], ['N', 'Show all names'], ['R', 'Reticle lines'], ['H', 'Hide interface'], ['S', 'Settings'], ['ESC', 'Close panels']].forEach(([k, d]) => { const l = h('div', '', null, hb); l.style.cssText = 'border:0;padding:0;min-width:0;display:block'; h('b', '', k, l); l.append(d); });
+    [['/', 'Search notes'], ['O', 'Cycle layout view'], ['A', 'Auto tour of folders'], ['N', 'Show all names'], ['R', 'Reticle lines'], ['P', 'Collapse or expand panels'], ['H', 'Hide interface'], ['S', 'Settings'], ['ESC', 'Close panels']].forEach(([k, d]) => { const l = h('div', '', null, hb); l.style.cssText = 'border:0;padding:0;min-width:0;display:block'; h('b', '', k, l); l.append(d); });
     this.helpEl.addEventListener('click', () => this.helpEl.removeClass('open'));
   }
   buildSettings() {
@@ -230,28 +230,41 @@ class CtosView extends ItemView {
   syncPanels() { this.left.style.display = this.hidden ? 'none' : ''; this.refreshPanels(); }
 
   refreshPanels() {
-    if (!this.files) return; const S = this.S, L = this.left; L.empty();
+    if (!this.files) return; const S = this.S, L = this.left; L.empty(); if (!S.collapsed) S.collapsed = {};
     const now = Date.now(), day0 = new Date().setHours(0, 0, 0, 0), files = this.files;
+    const card = (key, title, right) => {
+      const shut = !!S.collapsed[key], c = h('div', 'ctos-card' + (shut ? ' shut' : ''), null, L), hd = h('h4', '', null, c);
+      h('b', '', title, hd); const r = h('div', 'ctos-hr', null, hd); h('span', '', right, r); const chev = h('i', 'ctos-chev', shut ? '+' : '\u2212', r);
+      hd.setAttribute('aria-label', (shut ? 'Expand ' : 'Collapse ') + title.toLowerCase()); hd.title = shut ? 'Expand' : 'Collapse';
+      hd.addEventListener('click', () => { S.collapsed[key] = !S.collapsed[key]; this.plugin.saveSettings(); this.refreshPanels(); }); void chev;
+      return shut ? null : c;
+    };
     if (S.showRecent) {
-      const c = h('div', 'ctos-card', null, L), rec = [...files].sort((a, b) => b.stat.mtime - a.stat.mtime);
-      const hd = h('h4', '', null, c); h('b', '', 'RECENT EDITS', hd); h('span', '', files.filter((f) => f.stat.mtime >= day0).length + ' TODAY', hd);
-      rec.slice(0, 5).forEach((f) => { const r = h('div', 'ctos-row link', null, c); h('span', '', f.basename.slice(0, 26), r); h('span', '', ago(f.stat.mtime), r); r.addEventListener('click', () => { const n = this.byId.get(f.path); if (n) this.flyTo(n); this.openFile(f); }); });
+      const rec = [...files].sort((a, b) => b.stat.mtime - a.stat.mtime), c = card('recent', 'RECENT EDITS', files.filter((f) => f.stat.mtime >= day0).length + ' TODAY');
+      if (c) rec.slice(0, 5).forEach((f) => { const r = h('div', 'ctos-row link', null, c); h('span', '', f.basename.slice(0, 26), r); h('span', '', ago(f.stat.mtime), r); r.addEventListener('click', () => { const n = this.byId.get(f.path); if (n) this.flyTo(n); this.openFile(f); }); });
     }
     if (S.showActivity) {
-      const c = h('div', 'ctos-card', null, L), days = new Array(14).fill(0);
-      files.forEach((f) => { const d = Math.floor((day0 + 86400000 - f.stat.mtime) / 86400000); if (d >= 0 && d < 14) days[13 - d]++; });
-      const hd = h('h4', '', null, c); h('b', '', 'ACTIVITY', hd); h('span', '', String(days[13]), hd);
-      const cv = h('canvas', '', null, c); cv.width = 440; cv.height = 112; const g = cv.getContext('2d'), mx = Math.max(1, ...days);
-      g.strokeStyle = this.pal.c2; g.fillStyle = this.pal.c1; g.lineWidth = 2; g.beginPath();
-      days.forEach((v, i) => { const x = 10 + i * (420 / 13), y = 100 - (v / mx) * 84; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
-      days.forEach((v, i) => { const x = 10 + i * (420 / 13), y = 100 - (v / mx) * 84; g.fillRect(x - 3, y - 3, 6, 6); });
-      h('div', 'ctos-foot', '14 DAYS \u00b7 BY LAST EDIT', c);
+      const days = new Array(14).fill(0); files.forEach((f) => { const d = Math.floor((day0 + 86400000 - f.stat.mtime) / 86400000); if (d >= 0 && d < 14) days[13 - d]++; });
+      const c = card('activity', 'ACTIVITY', String(days[13]));
+      if (c) {
+        const cv = h('canvas', '', null, c); cv.width = 440; cv.height = 112; const g = cv.getContext('2d'), mx = Math.max(1, ...days);
+        g.strokeStyle = this.pal.c2; g.fillStyle = this.pal.c1; g.lineWidth = 2; g.beginPath();
+        days.forEach((v, i) => { const x = 10 + i * (420 / 13), y = 100 - (v / mx) * 84; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+        days.forEach((v, i) => { const x = 10 + i * (420 / 13), y = 100 - (v / mx) * 84; g.fillRect(x - 3, y - 3, 6, 6); });
+        h('div', 'ctos-foot', '14 DAYS \u00b7 BY LAST EDIT', c);
+      }
     }
     if (S.showVault) {
-      const c = h('div', 'ctos-card', null, L); const hd = h('h4', '', null, c); h('b', '', 'VAULT', hd);
-      const rows = [['NOTES ON MAP', this.total], ['LINKS', this.linkCount], ['GROUPS', this.folderList.length], ['TAGS', this.tagCount], ['EDITED \u00b7 7 D', files.filter((f) => now - f.stat.mtime < 6048e5).length], ['NEW \u00b7 30 D', files.filter((f) => now - f.stat.ctime < 2592e6).length]];
-      rows.forEach(([a, b]) => { const r = h('div', 'ctos-row', null, c); h('span', '', a, r); h('span', '', Number(b).toLocaleString(), r); });
+      const c = card('vault', 'VAULT', '');
+      if (c) {
+        const rows = [['NOTES ON MAP', this.total], ['LINKS', this.linkCount], ['GROUPS', this.folderList.length], ['TAGS', this.tagCount], ['EDITED \u00b7 7 D', files.filter((f) => now - f.stat.mtime < 6048e5).length], ['NEW \u00b7 30 D', files.filter((f) => now - f.stat.ctime < 2592e6).length]];
+        rows.forEach(([a, b]) => { const r = h('div', 'ctos-row', null, c); h('span', '', a, r); h('span', '', Number(b).toLocaleString(), r); });
+      }
     }
+  }
+  togglePanels() {
+    const keys = ['recent', 'activity', 'vault'], c = this.S.collapsed || (this.S.collapsed = {}), anyOpen = keys.some((k) => !c[k]);
+    keys.forEach((k) => { c[k] = anyOpen; }); this.plugin.saveSettings(); this.refreshPanels();
   }
 
   // ---------- search / nav ----------
@@ -280,6 +293,7 @@ class CtosView extends ItemView {
     else if (k === 'o') this.cycleView(); else if (k === 'a') this.toggleTour(); else if (k === 'n') this.cycleNames();
     else if (k === 'r') this.set('rings', !this.S.rings); else if (k === 's') this.setEl.toggleClass('open', !this.setEl.hasClass('open'));
     else if (k === '?') this.helpEl.toggleClass('open', !this.helpEl.hasClass('open'));
+    else if (k === 'p') this.togglePanels();
     else if (k === 'h') { this.hidden = !this.hidden; this.ui.toggleClass('hidden', this.hidden); }
     else if (k === 'escape') { this.setEl.removeClass('open'); this.helpEl.removeClass('open'); }
   }

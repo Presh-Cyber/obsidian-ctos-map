@@ -14,7 +14,7 @@ A little chaotic, a lot of fun, and it actually works. 🎯
 - 💎 **Two node styles.** Classic glowing **diamonds**, or **icon tiles**: black squares with pixel-dot icons and `//NAME` tags.
 - 🔍 **Search** (`/`) with a camera fly-to. Everything that isn't a match fades out.
 - 🎬 **Tour mode** (`A`). Sit back while the camera hops from hub to hub.
-- 📡 **Live panels.** Recent edits, a 14-day activity line, vault stats and folder usage bars.
+- 📡 **Live panels.** Recent edits, a 14-day activity line, vault stats and folder usage bars. Click any panel header to collapse it, and it remembers.
 - 💥 **Pings.** Edit a note and its node flashes. Notes touched in the last day keep pulsing.
 - 🎛️ **A proper settings panel.** Gear icon or `S`. Sliders with `-` / `+` buttons, toggles, palettes, the lot.
 - 🧪 **Effects you can kill.** Scanlines, vignette, signal glitch, data packets, spinning hub brackets.
@@ -29,6 +29,7 @@ A little chaotic, a lot of fun, and it actually works. 🎯
 | `N` | Show all names / back to default |
 | `R` | Reticle lines (crosshair axes and rings) |
 | `S` | Settings |
+| `P` | Collapse / expand the side panels |
 | `H` | Hide the whole interface |
 | `?` | Help |
 

@@ -91,3 +91,11 @@
 .ctos-view input[type=range].ctos-r::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border:0;border-radius:0;background:#fff;box-shadow:none;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .ctos-view input[type=range].ctos-r:hover::-webkit-slider-thumb{background:var(--c2)}
 .ctos-view .ctos-it .l .ctos-tag{font-size:10px;padding:1px 6px}
+
+/* collapsible side panels */
+.ctos-view .ctos-card h4{cursor:pointer;user-select:none}
+.ctos-view .ctos-card h4:hover b{background:var(--c2)}
+.ctos-view .ctos-hr{display:flex;align-items:center;gap:8px}
+.ctos-view .ctos-chev{font-style:normal;font-size:15px;line-height:14px;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.35);color:#fff}
+.ctos-view .ctos-card h4:hover .ctos-chev{background:#fff;color:#000}
+.ctos-view .ctos-card.shut h4{border-bottom:0}
