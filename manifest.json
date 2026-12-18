@@ -1,0 +1,9 @@
+{
+  "id": "ctos-map",
+  "name": "CTOS Map",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Explore your vault as a glowing city network map with diamond or icon nodes, search, guided tours, holographic backgrounds and live stats.",
+  "author": "PR35H",
+  "isDesktopOnly": false
+}
