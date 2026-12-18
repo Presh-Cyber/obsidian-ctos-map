@@ -6,6 +6,11 @@ Most graph views look like a bowl of spaghetti someone dropped on the floor. Thi
 
 A little chaotic, a lot of fun, and it actually works.
 
+<p align="center">
+  <img src="images/screenshots/map-tiles-holo.jpg" alt="CTOS Map showing icon tile nodes over the Holo City background" width="900">
+</p>
+<p align="center"><sub>Icon tiles over the Holo City background. Sample vault with made-up notes.</sub></p>
+
 ---
 
 ## <img src="images/icons/net.svg" width="24" height="24" align="top" alt="">&nbsp; What you get
@@ -45,6 +50,11 @@ Drag to pan, scroll to zoom, click a note to open it. Open **CTOS map** from the
 | **Holo Map** | Top-down glowing city map made of thousands of little building footprints |
 | **Milan Map** | Your own map image, with a radar sweep on top (see below) |
 | **Solid City** | Dark extruded blocks, cyan districts, red alert markers |
+
+<p align="center">
+  <img src="images/screenshots/map-diamond.png" alt="CTOS Map showing diamond nodes over the CTOS Grid, with a hub highlighted" width="900">
+</p>
+<p align="center"><sub>Diamond nodes over the CTOS Grid, hovering a hub to light up its links. Same sample vault.</sub></p>
 
 ## <img src="images/icons/diamond.svg" width="24" height="24" align="top" alt="">&nbsp; Palettes
 

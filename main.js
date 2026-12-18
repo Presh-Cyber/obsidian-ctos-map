@@ -3,7 +3,7 @@ const { Plugin, ItemView, PluginSettingTab, Setting, Notice } = require('obsidia
 
 const VIEW = 'ctos-map-view';
 const RHO_CMD = 'rho-network:open';
-const VERSION = 'v2.0.0';
+const VERSION = 'v1.0.0';
 const FONT = "'Arial Narrow','Helvetica Neue',Arial,sans-serif";
 const PALETTES = {
   ctos: { n: 'CTOS', c1: '#4fa8d0', c2: '#5fd6d6' },
@@ -380,6 +380,10 @@ class CtosView extends ItemView {
     for (let i = 0; i < 2; i++) this.step();
     this.sz = S.nodeSize / 100; const dr = S.drift / 100 * 3;
     for (const n of this.nodes) { n.px = n.x + Math.sin(t * 0.7 + n.ph) * dr; n.py = n.y + Math.cos(t * 0.6 + n.ph) * dr; }
+    if (!this.fitted && this.alpha < 0.12 && this.nodes.length) {
+      this.fitted = true; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const n of this.nodes) { x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
+      this.camT = { x: -(x0 + x1) / 2, y: -(y0 + y1) / 2, k: Math.min(2.4, Math.max(0.4, Math.min((W - 620) / Math.max(x1 - x0, 1), (H - 240) / Math.max(y1 - y0, 1)))) };
+    }
     if (this.camT) { const c = this.cam, T = this.camT; c.x = ease(c.x, T.x, 0.08); c.y = ease(c.y, T.y, 0.08); c.k = ease(c.k, T.k, 0.08); if (Math.abs(c.x - T.x) + Math.abs(c.y - T.y) < 0.5) this.camT = null; }
     if (this.tour && t > this.nextTour && this.folderList.length) { this.focus = this.folderList[this.tourI++ % this.folderList.length]; this.focusUntil = 1e12; this.flyTo(this.focus); this.camT.k = 1.1; this.nextTour = t + S.tourSec; }
     if (this.focus && !this.tour && now > this.focusUntil) this.focus = null;
@@ -703,7 +707,7 @@ class CtosView extends ItemView {
         if (S.hatch) { g.fillStyle = this.hatchPat; g.fillRect(bx - 6, y - 4, bw + 78, 30); }
         g.fillStyle = '#000'; g.fillRect(bx, y, bw + 66, 14); g.fillStyle = '#fff'; g.font = `bold 11px ${FONT}`; g.textBaseline = 'middle'; g.fillText(pct + ' %', bx + 4, y + 7);
         const fw = bw * pct / 100; g.fillStyle = this.hatchPat; g.fillRect(bx + 44 + fw, y + 1, bw - fw + 20, 12); g.fillStyle = col; g.fillRect(bx + 44, y + 1, fw, 12);
-        this.tag(bx + bw + 66, y - 1, f.label.slice(0, 16), { size: 9, right: true });
+        this.tag(bx + bw + 66, y + 33, f.label.slice(0, 16), { size: 9, right: true });
         g.fillStyle = '#fff'; g.font = `11px ${FONT}`; g.textBaseline = 'alphabetic'; g.fillText('_Used ' + f.count + ' notes', bx + 4, y + 26);
         y += 38;
       });
