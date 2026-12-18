@@ -35,6 +35,7 @@ A little chaotic, a lot of fun, and it actually works.
 | `R` | Reticle lines (crosshair axes and rings) |
 | `S` | Settings |
 | `P` | Collapse / expand the side panels |
+| `F` | Fit and centre the map on screen (also the **FIT** button) |
 | `H` | Hide the whole interface |
 | `?` | Help |
 

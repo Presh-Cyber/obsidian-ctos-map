@@ -171,6 +171,7 @@ class CtosView extends ItemView {
     const rt = h('div', 'ctos-right', null, top);
     this.liveEl = h('span', 'ctos-live', 'LIVE ' + new Date().toTimeString().slice(0, 8), rt);
     const mk = (key, label, fn) => { const b = h('button', 'ctos-btn', label, rt); b.addEventListener('click', fn); this.btns[key] = b; return b; };
+    mk('fit', 'FIT', () => this.fitView());
     mk('rings', 'RETICLE', () => this.set('rings', !this.S.rings)).toggleClass('on', this.S.rings);
     mk('names', 'NAMES', () => this.cycleNames()).toggleClass('on', this.S.names === 'all');
     mk('view', 'VIEW ' + this.S.layout.toUpperCase().slice(0, 3), () => this.cycleView());
@@ -180,11 +181,11 @@ class CtosView extends ItemView {
     this.statusEl = h('div', 'ctos-status', null, ui); this.statusTag = h('span', 'ctos-tag ctos-hatch', '', this.statusEl);
     this.left = h('div', 'ctos-left', null, ui);
     this.hints = h('div', 'ctos-hints', null, ui);
-    [['DRAG', 'PAN'], ['WHEEL', 'ZOOM'], ['CLICK', 'OPEN'], ['/', 'SEARCH'], ['O', 'VIEW'], ['A', 'TOUR'], ['H', 'HIDE']].forEach(([k, d], i) => { if (i) this.hints.append(' \u00a0\u00b7\u00a0 '); h('b', '', k, this.hints); this.hints.append(' ' + d); });
+    [['DRAG', 'PAN'], ['WHEEL', 'ZOOM'], ['CLICK', 'OPEN'], ['/', 'SEARCH'], ['O', 'VIEW'], ['A', 'TOUR'], ['F', 'FIT'], ['H', 'HIDE']].forEach(([k, d], i) => { if (i) this.hints.append(' \u00a0\u00b7\u00a0 '); h('b', '', k, this.hints); this.hints.append(' ' + d); });
     this.setEl = h('div', 'ctos-set', null, ui); this.buildSettings();
     this.helpEl = h('div', 'ctos-help', null, this.contentEl);
     const hb = h('div', '', null, this.helpEl);
-    [['/', 'Search notes'], ['O', 'Cycle layout view'], ['A', 'Auto tour of folders'], ['N', 'Show all names'], ['R', 'Reticle lines'], ['P', 'Collapse or expand panels'], ['H', 'Hide interface'], ['S', 'Settings'], ['ESC', 'Close panels']].forEach(([k, d]) => { const l = h('div', '', null, hb); l.style.cssText = 'border:0;padding:0;min-width:0;display:block'; h('b', '', k, l); l.append(d); });
+    [['/', 'Search notes'], ['O', 'Cycle layout view'], ['A', 'Auto tour of folders'], ['N', 'Show all names'], ['R', 'Reticle lines'], ['F', 'Fit map to screen'], ['P', 'Collapse or expand panels'], ['H', 'Hide interface'], ['S', 'Settings'], ['ESC', 'Close panels']].forEach(([k, d]) => { const l = h('div', '', null, hb); l.style.cssText = 'border:0;padding:0;min-width:0;display:block'; h('b', '', k, l); l.append(d); });
     this.helpEl.addEventListener('click', () => this.helpEl.removeClass('open'));
   }
   buildSettings() {
@@ -265,6 +266,12 @@ class CtosView extends ItemView {
       }
     }
   }
+  fitView() {
+    if (!this.nodes || !this.nodes.length) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const n of this.nodes) { x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
+    const sideW = this.hidden ? 120 : 620, sideH = this.hidden ? 120 : 240;
+    this.camT = { x: -(x0 + x1) / 2, y: -(y0 + y1) / 2, k: Math.min(2.4, Math.max(0.2, Math.min((this.W - sideW) / Math.max(x1 - x0, 1), (this.H - sideH) / Math.max(y1 - y0, 1)))) };
+  }
   togglePanels() {
     const keys = ['recent', 'activity', 'vault'], c = this.S.collapsed || (this.S.collapsed = {}), anyOpen = keys.some((k) => !c[k]);
     keys.forEach((k) => { c[k] = anyOpen; }); this.plugin.saveSettings(); this.refreshPanels();
@@ -296,6 +303,7 @@ class CtosView extends ItemView {
     else if (k === 'o') this.cycleView(); else if (k === 'a') this.toggleTour(); else if (k === 'n') this.cycleNames();
     else if (k === 'r') this.set('rings', !this.S.rings); else if (k === 's') this.setEl.toggleClass('open', !this.setEl.hasClass('open'));
     else if (k === '?') this.helpEl.toggleClass('open', !this.helpEl.hasClass('open'));
+    else if (k === 'f') this.fitView();
     else if (k === 'p') this.togglePanels();
     else if (k === 'h') { this.hidden = !this.hidden; this.ui.toggleClass('hidden', this.hidden); }
     else if (k === 'escape') { this.setEl.removeClass('open'); this.helpEl.removeClass('open'); }
@@ -383,10 +391,7 @@ class CtosView extends ItemView {
     for (let i = 0; i < 2; i++) this.step();
     this.sz = S.nodeSize / 100; const dr = S.drift / 100 * 3;
     for (const n of this.nodes) { n.px = n.x + Math.sin(t * 0.7 + n.ph) * dr; n.py = n.y + Math.cos(t * 0.6 + n.ph) * dr; }
-    if (!this.fitted && this.alpha < 0.12 && this.nodes.length) {
-      this.fitted = true; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const n of this.nodes) { x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
-      this.camT = { x: -(x0 + x1) / 2, y: -(y0 + y1) / 2, k: Math.min(2.4, Math.max(0.4, Math.min((W - 620) / Math.max(x1 - x0, 1), (H - 240) / Math.max(y1 - y0, 1)))) };
-    }
+    if (!this.fitted && this.alpha < 0.12 && this.nodes.length) { this.fitted = true; this.fitView(); }
     if (this.camT) { const c = this.cam, T = this.camT; c.x = ease(c.x, T.x, 0.08); c.y = ease(c.y, T.y, 0.08); c.k = ease(c.k, T.k, 0.08); if (Math.abs(c.x - T.x) + Math.abs(c.y - T.y) < 0.5) this.camT = null; }
     if (this.tour && t > this.nextTour && this.folderList.length) { this.focus = this.folderList[this.tourI++ % this.folderList.length]; this.focusUntil = 1e12; this.flyTo(this.focus); this.camT.k = 1.1; this.nextTour = t + S.tourSec; }
     if (this.focus && !this.tour && now > this.focusUntil) this.focus = null;
@@ -738,6 +743,7 @@ module.exports = class CtosMap extends Plugin {
     this.settings = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), await this.loadData());
     this.registerView(VIEW, (leaf) => new CtosView(leaf, this));
     this.addRibbonIcon('diamond', 'Switch map (Rho / CTOS)', () => this.switchMap());
+    this.addCommand({ id: 'fit', name: 'Fit map to screen', checkCallback: (c) => { const v = this.app.workspace.getActiveViewOfType(CtosView); if (!v) return false; if (!c) v.fitView(); return true; } });
     this.addCommand({ id: 'open', name: 'Open CTOS map', callback: () => this.openCtos() });
     this.addCommand({ id: 'switch', name: 'Switch map: Rho <-> CTOS', callback: () => this.switchMap() });
     this.addCommand({ id: 'open-rho', name: 'Open Rho map', callback: () => this.app.commands.executeCommandById(RHO_CMD) });
