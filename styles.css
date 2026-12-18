@@ -102,3 +102,10 @@
 
 /* text on white tags is always black */
 .ctos-view .ctos-tag,.ctos-view .ctos-it .l span.ctos-tag,.ctos-view .ctos-card h4 b{color:#000!important}
+
+/* state classes (replace inline styles) */
+.ctos-view .is-hidden{display:none!important}
+.ctos-view canvas.is-pointer{cursor:pointer}
+.ctos-view .ctos-help .ctos-help-row{border:0;padding:0;min-width:0;display:block}
+.ctos-view .ctos-it .ctos-it-label{font-size:11px;letter-spacing:.12em}
+.ctos-view .ctos-set input[type=text].ctos-fullinput{margin:0;width:100%}

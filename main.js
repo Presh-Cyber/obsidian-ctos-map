@@ -1,5 +1,5 @@
 'use strict';
-const { Plugin, ItemView, PluginSettingTab, Setting, Notice } = require('obsidian');
+const { Plugin: PluginBase, ItemView, PluginSettingTab, Setting, Notice } = require('obsidian');
 
 const VIEW = 'ctos-map-view';
 const RHO_CMD = 'rho-network:open';
@@ -85,7 +85,7 @@ const ICONS = {
 const TABS = ['SYSTEM', 'DISPLAY', 'MOTION', 'MAP', 'NOTES'];
 
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
-const h = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const h = (tag, cls, text, parent) => { const e = activeDocument.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const ago = (ms) => { const s = (Date.now() - ms) / 1000; return s < 60 ? 'NOW' : s < 3600 ? Math.floor(s / 60) + 'M' : s < 86400 ? Math.floor(s / 3600) + 'H' : Math.floor(s / 86400) + 'D'; };
 const ease = (a, b, f) => a + (b - a) * f;
 
@@ -112,17 +112,17 @@ class CtosView extends ItemView {
     on(window, 'mouseup', (e) => { if (this.drag && !this.drag.moved && e.target === this.cv) this.onClick(e); this.drag = null; });
     on(this.cv, 'wheel', (e) => { e.preventDefault(); this.camT = null; this.cam.k = Math.min(5, Math.max(0.2, this.cam.k * (e.deltaY < 0 ? 1.12 : 0.89))); }, { passive: false });
     on(window, 'keydown', (e) => this.onKey(e));
-    this.registerEvent(this.app.metadataCache.on('resolved', () => { clearTimeout(this._r); this._r = setTimeout(() => this.build(), 1500); }));
-    this.registerEvent(this.app.metadataCache.on('changed', (f) => { const n = this.byId && this.byId.get(f.path); if (n) { n.pulse = performance.now(); this.gl = performance.now() + 120; } clearTimeout(this._p); this._p = setTimeout(() => this.refreshPanels(), 800); }));
+    this.registerEvent(this.app.metadataCache.on('resolved', () => { window.clearTimeout(this._r); this._r = window.setTimeout(() => this.build(), 1500); }));
+    this.registerEvent(this.app.metadataCache.on('changed', (f) => { const n = this.byId && this.byId.get(f.path); if (n) { n.pulse = performance.now(); this.gl = performance.now() + 120; } window.clearTimeout(this._p); this._p = window.setTimeout(() => this.refreshPanels(), 800); }));
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(root);
     this.clock = window.setInterval(() => { this.liveEl.textContent = 'LIVE ' + new Date().toTimeString().slice(0, 8); }, 1000);
     this.registerInterval(this.clock);
     this.registerInterval(window.setInterval(() => this.refreshPanels(), 30000));
     this.resize();
-    const loop = () => { if (root.isShown()) this.draw(); this.raf = requestAnimationFrame(loop); };
+    const loop = () => { if (root.isShown()) this.draw(); this.raf = window.requestAnimationFrame(loop); };
     loop();
   }
-  async onClose() { cancelAnimationFrame(this.raf); if (this.ro) this.ro.disconnect(); }
+  async onClose() { window.cancelAnimationFrame(this.raf); if (this.ro) this.ro.disconnect(); }
 
   // ---------- settings plumbing ----------
   set(k, v, def) {
@@ -146,7 +146,7 @@ class CtosView extends ItemView {
     this.cv.width = this.W * d; this.cv.height = this.H * d;
   }
   makeHatch() {
-    const c = document.createElement('canvas'); c.width = c.height = 6;
+    const c = activeDocument.createElement('canvas'); c.width = c.height = 6;
     const g = c.getContext('2d'); g.strokeStyle = 'rgba(200,205,210,0.42)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(0, 6); g.lineTo(6, 0); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(5, 7); g.lineTo(7, 5); g.stroke();
     return this.ctx.createPattern(c, 'repeat');
@@ -159,7 +159,7 @@ class CtosView extends ItemView {
     const br = h('div', 'ctos-brand', null, top); h('i', '', null, br); h('span', '', 'CTOS', br); h('small', '', VERSION, br);
     const sw = h('div', 'ctos-search', null, top);
     this.input = h('input', '', null, sw); this.input.type = 'text'; this.input.placeholder = 'Search notes  /';
-    this.resEl = h('div', 'ctos-res', null, sw); this.resEl.style.display = 'none';
+    this.resEl = h('div', 'ctos-res is-hidden', null, sw);
     this.input.addEventListener('input', () => this.onSearch());
     this.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { const r = this.results && this.results[this.ri || 0]; if (r) this.pick(r); }
@@ -185,7 +185,7 @@ class CtosView extends ItemView {
     this.setEl = h('div', 'ctos-set', null, ui); this.buildSettings();
     this.helpEl = h('div', 'ctos-help', null, this.contentEl);
     const hb = h('div', '', null, this.helpEl);
-    [['/', 'Search notes'], ['O', 'Cycle layout view'], ['A', 'Auto tour of folders'], ['N', 'Show all names'], ['R', 'Reticle lines'], ['F', 'Fit map to screen'], ['P', 'Collapse or expand panels'], ['H', 'Hide interface'], ['S', 'Settings'], ['ESC', 'Close panels']].forEach(([k, d]) => { const l = h('div', '', null, hb); l.style.cssText = 'border:0;padding:0;min-width:0;display:block'; h('b', '', k, l); l.append(d); });
+    [['/', 'Search notes'], ['O', 'Cycle layout view'], ['A', 'Auto tour of folders'], ['N', 'Show all names'], ['R', 'Reticle lines'], ['F', 'Fit map to screen'], ['P', 'Collapse or expand panels'], ['H', 'Hide interface'], ['S', 'Settings'], ['ESC', 'Close panels']].forEach(([k, d]) => { const l = h('div', '', null, hb); l.addClass('ctos-help-row'); h('b', '', k, l); l.append(d); });
     this.helpEl.addEventListener('click', () => this.helpEl.removeClass('open'));
   }
   buildSettings() {
@@ -215,14 +215,14 @@ class CtosView extends ItemView {
         const bump = (dir) => { r.value = Math.max(d.min, Math.min(d.max, +r.value + dir * step)); r.dispatchEvent(new Event('input')); };
         mn.addEventListener('click', () => bump(-1)); pl.addEventListener('click', () => bump(1));
       } else if (d.t === 'toggle') {
-        h('div', '', d.n.toUpperCase(), it).style.cssText = 'font-size:11px;letter-spacing:.12em';
+        h('div', 'ctos-it-label', d.n.toUpperCase(), it);
         const t = h('button', 'ctos-tg' + (v ? ' on' : ''), null, it);
         t.addEventListener('click', () => { t.toggleClass('on', !this.S[d.k]); this.set(d.k, !this.S[d.k], d); });
       } else if (d.t === 'choice') {
         h('div', 'l', d.n.toUpperCase(), it); const c = h('div', 'ctos-ch', null, it);
         d.o.forEach(([val, lab]) => { const o = h('button', val === v ? 'on' : '', lab, c); o.addEventListener('click', () => { this.set(d.k, val, d); this.renderSettingBody(); }); });
       } else if (d.t === 'text') {
-        h('div', 'l', d.n.toUpperCase(), it); const x = h('input', '', null, it); x.type = 'text'; x.value = v; x.style.margin = '0'; x.style.width = '100%';
+        h('div', 'l', d.n.toUpperCase(), it); const x = h('input', '', null, it); x.type = 'text'; x.value = v; x.addClass('ctos-fullinput');
         x.addEventListener('change', () => this.set(d.k, x.value.trim(), d)); x.addEventListener('keydown', (e) => e.stopPropagation());
       } else if (d.t === 'area') {
         h('div', 'l', d.n.toUpperCase(), it); const a = h('textarea', '', null, it); a.value = v.join('\n');
@@ -231,7 +231,7 @@ class CtosView extends ItemView {
     }
     b.scrollTop = top;
   }
-  syncPanels() { this.left.style.display = this.hidden ? 'none' : ''; this.refreshPanels(); }
+  syncPanels() { this.left.toggleClass('is-hidden', !!this.hidden); this.refreshPanels(); }
 
   refreshPanels() {
     if (!this.files) return; const S = this.S, L = this.left; L.empty(); if (!S.collapsed) S.collapsed = {};
@@ -280,15 +280,15 @@ class CtosView extends ItemView {
   // ---------- search / nav ----------
   onSearch() {
     this.q = this.input.value.trim().toLowerCase(); this.ri = 0;
-    if (!this.q) { this.match = null; this.results = []; this.resEl.style.display = 'none'; return; }
+    if (!this.q) { this.match = null; this.results = []; this.resEl.addClass('is-hidden'); return; }
     this.results = this.nodes.filter((n) => n.label.toLowerCase().includes(this.q)).sort((a, b) => (a.hub ? 0 : 1) - (b.hub ? 0 : 1) || a.label.length - b.label.length);
     this.match = new Set(this.results); this.paintRes();
   }
   paintRes() {
-    const r = this.resEl; r.empty(); r.style.display = this.results.length ? '' : 'none';
+    const r = this.resEl; r.empty(); r.toggleClass('is-hidden', !this.results.length);
     this.results.slice(0, 8).forEach((n, i) => { const d = h('div', i === this.ri ? 'on' : '', null, r); h('span', '', n.label.slice(0, 34), d); h('small', '', n.hub ? 'GROUP' : (n.file.parent.path || 'ROOT').slice(0, 18), d); d.addEventListener('mousedown', (e) => { e.preventDefault(); this.pick(n); }); });
   }
-  pick(n) { this.flyTo(n); this.resEl.style.display = 'none'; if (n.file) { this.focus = n; this.focusUntil = performance.now() + 4000; } }
+  pick(n) { this.flyTo(n); this.resEl.addClass('is-hidden'); if (n.file) { this.focus = n; this.focusUntil = performance.now() + 4000; } }
   flyTo(n) { this.camT = { x: -n.x, y: -n.y, k: Math.max(this.cam.k, 1.5) }; }
   cycleNames() { this.set('names', this.S.names === 'all' ? 'near' : 'all'); this.renderSettingBody(); }
   cycleView() { this.set('layout', this.S.layout === 'network' ? 'radial' : 'network', { re: 'alpha' }); this.renderSettingBody(); }
@@ -318,7 +318,7 @@ class CtosView extends ItemView {
     const w = this.toWorld(e); let best = null, bd = 1e9;
     for (const n of this.nodes) { const d = Math.hypot(n.px - w.x, n.py - w.y); if (d < this.rad(n) + 9 / this.cam.k && d < bd) { best = n; bd = d; } }
     if (best !== this.hover && best && this.S.glitch) this.gl = performance.now() + 90;
-    this.hover = best; this.hoverInfo = null; this.cv.style.cursor = best ? 'pointer' : 'crosshair';
+    this.hover = best; this.hoverInfo = null; this.cv.toggleClass('is-pointer', !!best);
   }
   onClick() { const n = this.hover; if (!n) return; if (n.file) this.openFile(n.file); else this.flyTo(n); }
 
@@ -488,7 +488,7 @@ class CtosView extends ItemView {
     }
     const tall = lots.filter((l) => l.h > 60); for (let i = 0; i < 6 && tall.length; i++) tall.splice((rnd() * tall.length) | 0, 1)[0].mark = true;
     this.city = { lots, xe, ze, sx, sz, marks: lots.filter((l) => l.mark) };
-    const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = 'rgba(190,200,210,.55)'; g.fillRect(0, 0, 1, 1); this.dotPat = this.ctx.createPattern(c, 'repeat');
+    const c = activeDocument.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = 'rgba(190,200,210,.55)'; g.fillRect(0, 0, 1, 1); this.dotPat = this.ctx.createPattern(c, 'repeat');
   }
   drawCity(g, t, W, H) {
     if (!this.city) this.initCity(); const P = this.pal, C = this.city, dim = this.S.cityDim / 100, scan = this.S.cityScan;
@@ -606,7 +606,7 @@ class CtosView extends ItemView {
     g.restore(); this.fog(g, W, H);
   }
   buildMilan() {
-    const P = this.pal, CW = 2400, CH = 1600, mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; };
+    const P = this.pal, CW = 2400, CH = 1600, mk = () => { const c = activeDocument.createElement('canvas'); c.width = CW; c.height = CH; return c; };
     const A = mk(), a = A.getContext('2d'); let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     const cx = CW / 2, cy = CH / 2, TAU = 6.2832;
     const clip = (poly, ox, oy, nx, ny) => { const out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], dp = (p[0] - ox) * nx + (p[1] - oy) * ny, dq = (q[0] - ox) * nx + (q[1] - oy) * ny; if (dp >= 0) out.push(p); if ((dp >= 0) !== (dq >= 0)) { const u = dp / (dp - dq); out.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]); } } return out; };
@@ -738,13 +738,13 @@ class CtosSettings extends PluginSettingTab {
   }
 }
 
-module.exports = class CtosMap extends Plugin {
+module.exports = class CtosMap extends PluginBase {
   async onload() {
     this.settings = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), await this.loadData());
     this.registerView(VIEW, (leaf) => new CtosView(leaf, this));
     this.addRibbonIcon('diamond', 'Switch map (Rho / CTOS)', () => this.switchMap());
     this.addCommand({ id: 'fit', name: 'Fit map to screen', checkCallback: (c) => { const v = this.app.workspace.getActiveViewOfType(CtosView); if (!v) return false; if (!c) v.fitView(); return true; } });
-    this.addCommand({ id: 'open', name: 'Open CTOS map', callback: () => this.openCtos() });
+    this.addCommand({ id: 'open', name: 'Open map', callback: () => this.openCtos() });
     this.addCommand({ id: 'switch', name: 'Switch map: Rho <-> CTOS', callback: () => this.switchMap() });
     this.addCommand({ id: 'open-rho', name: 'Open Rho map', callback: () => this.app.commands.executeCommandById(RHO_CMD) });
     this.addSettingTab(new CtosSettings(this.app, this));

@@ -39,7 +39,7 @@ A little chaotic, a lot of fun, and it actually works.
 | `H` | Hide the whole interface |
 | `?` | Help |
 
-Drag to pan, scroll to zoom, click a note to open it. Open **CTOS map** from the command palette or the ribbon icon.
+Drag to pan, scroll to zoom, click a note to open it. Run **Open map** from the command palette, or use the ribbon icon.
 
 ## <img src="images/icons/eye.svg" width="24" height="24" align="top" alt="">&nbsp; Backgrounds
 

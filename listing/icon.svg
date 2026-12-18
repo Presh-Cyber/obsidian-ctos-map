@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1218"/><stop offset="1" stop-color="#020407"/></linearGradient>
+    <linearGradient id="ln" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd6d6"/><stop offset="1" stop-color="#4fa8d0"/></linearGradient>
+    <pattern id="gr" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 0H64V64M0 0L64 64M64 0L0 64" fill="none" stroke="#9fb4c4" stroke-opacity=".13" stroke-width="1.5"/></pattern>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="104" fill="url(#gr)"/>
+  <rect x="3" y="3" width="506" height="506" rx="101" fill="none" stroke="#5fd6d6" stroke-opacity=".35" stroke-width="3"/>
+  <g stroke="url(#ln)" fill="none" stroke-width="12" stroke-linejoin="miter">
+    <path d="M256 92 L420 256 L256 420 L92 256 Z"/>
+    <path d="M256 168 L344 256 L256 344 L168 256 Z" stroke-opacity=".75" stroke-width="9"/>
+  </g>
+  <rect x="236" y="236" width="40" height="40" fill="#5fd6d6" transform="rotate(45 256 256)"/>
+  <g stroke="#ffffff" stroke-width="9" stroke-linecap="square" fill="none" opacity=".92">
+    <path d="M64 124 V64 H124"/><path d="M388 64 H448 V124"/><path d="M448 388 V448 H388"/><path d="M124 448 H64 V388"/>
+  </g>
+</svg>
