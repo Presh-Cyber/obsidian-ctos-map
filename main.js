@@ -22,7 +22,7 @@ const DEFAULTS = {
   bg: 'black', cityDim: 85, mapImage: '', cityScan: true, cityMarks: true, gridStrength: 35, gridFollow: false, scanlines: true, vignette: true, hatch: true, glitch: true, glitchRate: 30, rings: false,
   drift: 40, pulseRecent: true, brackets: true, tourSec: 6,
   groupBy: 'folder', layout: 'network', maxNodes: 500, exclude: ['04 Knowledge/Delta Vault', '04 Knowledge/Delta Playbooks', '99 Archive'], showDirLinks: true,
-  collapsed: {}, names: 'near', labelSize: 10, hoverCard: true, openIn: 'tab', showRecent: true, showActivity: true, showVault: true, showBars: true,
+  collapsed: {}, names: 'near', labelSize: 9, hubLabelSize: 11, labelCase: 'as', labelBold: false, hoverCard: true, openIn: 'tab', showRecent: true, showActivity: true, showVault: true, showBars: true,
 };
 const SETTINGS = [
   ['SYSTEM', 'Colours', { k: 'palette', n: 'Palette', t: 'choice', o: Object.entries(PALETTES).map(([v, p]) => [v, p.n]) }],
@@ -58,7 +58,10 @@ const SETTINGS = [
   ['MAP', 'Layout', { k: 'maxNodes', n: 'Max nodes', t: 'slider', min: 50, max: 1500, re: 'build' }],
   ['MAP', 'Filter', { k: 'exclude', n: 'Excluded folders (one per line)', t: 'area', re: 'build' }],
   ['NOTES', 'Labels', { k: 'names', n: 'Names', t: 'choice', o: [['near', 'NEAR'], ['all', 'ALL'], ['off', 'OFF']] }],
-  ['NOTES', 'Labels', { k: 'labelSize', n: 'Label size', t: 'slider', min: 8, max: 16 }],
+  ['NOTES', 'Labels', { k: 'labelSize', n: 'Note label size', t: 'slider', min: 7, max: 18, u: 'px' }],
+  ['NOTES', 'Labels', { k: 'hubLabelSize', n: 'Group label size', t: 'slider', min: 8, max: 20, u: 'px' }],
+  ['NOTES', 'Labels', { k: 'labelCase', n: 'Note label case', t: 'choice', o: [['as', 'AS WRITTEN'], ['upper', 'UPPERCASE']] }],
+  ['NOTES', 'Labels', { k: 'labelBold', n: 'Bold note labels', t: 'toggle' }],
   ['NOTES', 'Behaviour', { k: 'hoverCard', n: 'Hover card', t: 'toggle' }],
   ['NOTES', 'Behaviour', { k: 'openIn', n: 'Open notes in', t: 'choice', o: [['same', 'SAME'], ['tab', 'TAB'], ['split', 'SPLIT']] }],
   ['NOTES', 'Panels', { k: 'showRecent', n: 'Recent edits', t: 'toggle' }],
@@ -443,8 +446,12 @@ class CtosView extends ItemView {
       if (mode === 'off' && !n.hub && n !== Hn) continue; if (!show) continue;
       g.globalAlpha = lit(n) ? 1 : 0.2;
       if (tileMode && (n.hub || n === Hn)) { this.tileLabel(n); g.globalAlpha = 1; continue; }
-      if (n.hub) this.tag(n.px + n.r * this.sz + 10, n.py - 4, n.label);
-      else { g.font = `bold ${S.labelSize}px ${FONT}`; g.fillStyle = n === Hn ? P.c2 : '#fff'; g.textBaseline = 'alphabetic'; g.fillText(n.label.toUpperCase().slice(0, 32), n.px + n.r * this.sz + 6, n.py + 3); }
+      if (n.hub) { g.save(); g.translate(n.px + n.r * this.sz + 10, n.py - 4); g.scale(1 / k, 1 / k); this.tag(0, 0, n.label, { size: S.hubLabelSize }); g.restore(); }
+      else {
+        g.font = `${S.labelBold ? 'bold ' : ''}${S.labelSize / k}px ${FONT}`; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+        const txt = this.labelText(n), lx = n.px + n.r * this.sz + 6 / k, ly = n.py + 3 / k;
+        g.lineWidth = 3 / k; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(txt, lx, ly); g.fillStyle = n === Hn ? P.c2 : 'rgba(235,240,245,.96)'; g.fillText(txt, lx, ly);
+      }
       g.globalAlpha = 1;
     }
     g.restore(); this.hud(t);
@@ -552,12 +559,14 @@ class CtosView extends ItemView {
     else g.fillRect(x - h * 0.3, y - h * 0.3, h * 0.6, h * 0.6);
     if (hot) { g.strokeStyle = '#fff'; g.lineWidth = 1; const o = h + 6; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.beginPath(); g.arc(x + sx * o, y + sy * o, 2.5, 0, 6.2832); g.stroke(); g.beginPath(); g.moveTo(x + sx * o, y + sy * o - sy * 3); g.lineTo(x + sx * o, y + sy * o - sy * 9); g.moveTo(x + sx * o - sx * 3, y + sy * o); g.lineTo(x + sx * o - sx * 9, y + sy * o); g.stroke(); } }
   }
+  labelText(n) { const t = this.S.labelCase === 'upper' ? n.label.toUpperCase() : n.label; return t.length > 38 ? t.slice(0, 37) + '\u2026' : t; }
   tileLabel(n) {
-    const g = this.ctx, h = this.rad(n), x = n.px - h, y = n.py + h + 4;
-    const txt = '//' + n.label.toUpperCase().slice(0, 26); g.font = `bold ${n.hub ? 14 : 12}px ${FONT}`; g.textBaseline = 'middle';
-    const w = g.measureText(txt).width + 14, bh = n.hub ? 20 : 17; g.fillStyle = '#000'; g.fillRect(x, y, w, bh); g.fillStyle = '#fff'; g.fillText(txt, x + 7, y + bh / 2 + 1);
-    const sub = n.hub ? `${n.count} NOTES` : (n.file.parent.path || 'ROOT').split('/').pop(); g.font = `italic 10px ${FONT}`;
-    const sw = g.measureText(sub.toUpperCase()).width + 12; g.fillStyle = 'rgba(210,210,210,.92)'; g.fillRect(x, y + bh + 2, sw, 15); g.fillStyle = '#111'; g.fillText(sub.toUpperCase(), x + 6, y + bh + 10);
+    const g = this.ctx, S = this.S, s = 1 / this.cam.k, h = this.rad(n), x = n.px - h, y = n.py + h + 4 * s;
+    const fs = (n.hub ? S.hubLabelSize + 2 : S.labelSize + 3) * s, bh = fs + 6 * s, txt = '//' + (n.hub ? n.label.toUpperCase().slice(0, 26) : this.labelText(n));
+    g.font = `bold ${fs}px ${FONT}`; g.textBaseline = 'middle';
+    const w = g.measureText(txt).width + 14 * s; g.fillStyle = '#000'; g.fillRect(x, y, w, bh); g.fillStyle = '#fff'; g.fillText(txt, x + 7 * s, y + bh / 2 + s);
+    const sub = n.hub ? `${n.count} notes` : (n.file.parent.path || 'root').split('/').pop(), sf = Math.max(8, S.labelSize) * s; g.font = `italic ${sf}px ${FONT}`;
+    const sw = g.measureText(sub).width + 12 * s, sh = sf + 6 * s; g.fillStyle = 'rgba(210,210,210,.92)'; g.fillRect(x, y + bh + 2 * s, sw, sh); g.fillStyle = '#111'; g.fillText(sub, x + 6 * s, y + bh + 2 * s + sh / 2);
     g.textBaseline = 'alphabetic';
   }
   fog(g, W, H) { const cx = W / 2, cy = H / 2, fg = g.createRadialGradient(cx, cy, Math.min(W, H) * 0.25, cx, cy, Math.max(W, H) * 0.72); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.96)'); g.fillStyle = fg; g.fillRect(0, 0, W, H); }
