@@ -99,3 +99,6 @@
 .ctos-view .ctos-chev{font-style:normal;font-size:15px;line-height:14px;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.35);color:#fff}
 .ctos-view .ctos-card h4:hover .ctos-chev{background:#fff;color:#000}
 .ctos-view .ctos-card.shut h4{border-bottom:0}
+
+/* text on white tags is always black */
+.ctos-view .ctos-tag,.ctos-view .ctos-it .l span.ctos-tag,.ctos-view .ctos-card h4 b{color:#000!important}
