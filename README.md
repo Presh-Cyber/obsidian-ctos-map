@@ -1,52 +1,74 @@
-# CTOS Map
+# 🛰️ CTOS Map
 
-Explore your vault as a glowing city network map. Notes become nodes, folders become hubs, and links become live lines, drawn in a sci-fi surveillance-HUD style.
+> Your notes, but make it a surveillance-grid city. No hoodie required. 🏴‍☠️
 
-## Features
+Most graph views look like a bowl of spaghetti someone dropped on the floor. This one looks like you're **hacking into your own brain**. Every note is a node, every folder is a hub, every link is a live wire, and the whole thing hums away on a black screen like it knows something you don't.
 
-- **Network map** of your notes, with folder or tag grouping, force or radial layout, and a limit on node count.
-- **Two node styles**: diamonds, or black icon tiles with pixel-dot icons and `//NAME` labels.
-- **Search** with `/`, a camera fly-to, and automatic dimming of non-matches.
-- **Guided tour** (`A`) that flies from group to group.
-- **Live panels**: recent edits, 14-day activity, vault statistics and folder bars.
-- **Backgrounds**: black, navy, a fixed faint grid, a holographic wireframe city, a generated holographic city map, and an optional image map.
-- **Palettes**: CTOS cyan, Ice, Alert, Terminal, Amber, Mono, Greyscale, Blume, Hologram and Violet.
-- **Effects** you can switch off: scanlines, vignette, signal glitch, data packets, edit pings.
-- A full in-map **settings panel** (gear icon or `S`).
+A little chaotic, a lot of fun, and it actually works. 🎯
 
-## Use
+---
 
-Run **Open CTOS map** from the command palette, or use the ribbon icon. If Rho Network is also installed, **Switch map** flips between the two.
+## ⚡ What you get
 
-| Key | Action |
+- 🕸️ **Network map** of your vault. Group by folder or tag, force or radial layout, capped node count so big vaults don't melt.
+- 💎 **Two node styles.** Classic glowing **diamonds**, or **icon tiles**: black squares with pixel-dot icons and `//NAME` tags.
+- 🔍 **Search** (`/`) with a camera fly-to. Everything that isn't a match fades out.
+- 🎬 **Tour mode** (`A`). Sit back while the camera hops from hub to hub.
+- 📡 **Live panels.** Recent edits, a 14-day activity line, vault stats and folder usage bars.
+- 💥 **Pings.** Edit a note and its node flashes. Notes touched in the last day keep pulsing.
+- 🎛️ **A proper settings panel.** Gear icon or `S`. Sliders with `-` / `+` buttons, toggles, palettes, the lot.
+- 🧪 **Effects you can kill.** Scanlines, vignette, signal glitch, data packets, spinning hub brackets.
+
+## 🎮 Controls
+
+| Key | Does |
 | --- | --- |
 | `/` | Search notes |
-| `O` | Cycle layout (network / radial) |
-| `A` | Tour |
-| `N` | Cycle names |
-| `R` | Ring guides |
+| `O` | Flip layout between network and radial |
+| `A` | Start / stop the tour |
+| `N` | Show all names / back to default |
+| `R` | Reticle lines (crosshair axes and rings) |
 | `S` | Settings |
-| `H` | Hide interface |
+| `H` | Hide the whole interface |
 | `?` | Help |
 
-## Image map background
+Drag to pan, scroll to zoom, click a note to open it. Open **CTOS map** from the command palette or the ribbon icon.
 
-The **Milan map (image)** background draws an image you provide. Put a file named `milan.jpg` in the plugin folder (`.obsidian/plugins/ctos-map/`), or set a vault path in Settings, Display. **No image is bundled with the plugin.** Use only images you have the rights to use. Without one, the generated holographic map is used instead.
+## 🌆 Backgrounds
 
-## Privacy and disclosures
+| Background | Vibe |
+| --- | --- |
+| **Black** / **Navy** | Plain and moody |
+| **CTOS Grid** | Fixed, faint grid with an X in every cell. It doesn't zoom, so it stays out of the way (strength slider included) |
+| **Holo City** | See-through glowing wireframe skyline with floor lines, rising beams and a scan wave |
+| **Holo Map** | Top-down glowing city map made of thousands of little building footprints |
+| **Milan Map** | Your own map image, with a radar sweep on top (see below) |
+| **Solid City** | Dark extruded blocks, cyan districts, red alert markers |
 
-- No network access, accounts, payments, ads or telemetry.
-- Reads only your vault's note metadata (names, links, tags, modified dates) to draw the map. Nothing leaves your device.
-- Stores its settings in the plugin's `data.json`.
+## 🎨 Palettes
 
-## Install
+CTOS cyan · Ice · Alert · Terminal · Amber · Mono · Greyscale · Blume · Hologram · Violet
 
-From Obsidian: Settings, Community plugins, Browse, search for "CTOS Map".
+## 🗺️ Bring your own map
 
-Manually: copy `main.js`, `manifest.json` and `styles.css` from a release into `<vault>/.obsidian/plugins/ctos-map/`.
+The **Milan Map** background draws an image **you** supply. Drop a file named `milan.jpg` into `.obsidian/plugins/ctos-map/`, or set a path in Settings, Display. I do **not** ship any image with the plugin, so use one you have the rights to. No image yet? It quietly falls back to the generated **Holo Map**. 😎
 
-## Licence
+## 🔒 Privacy (the boring but important bit)
 
-PolyForm Strict License 1.0.0. See [LICENSE](LICENSE). You may use the plugin for noncommercial purposes; you may not distribute it or make changes or new works based on it.
+- No network calls. No accounts. No payments. No ads. No telemetry.
+- It only reads note names, links, tags and modified dates to draw the map. Nothing leaves your machine.
+- Settings live in the plugin's own `data.json`.
 
-This project is not affiliated with or endorsed by Obsidian or any game or media franchise.
+## 📦 Install
+
+**From Obsidian:** Settings → Community plugins → Browse → search **CTOS Map**.
+
+**By hand:** grab `main.js`, `manifest.json` and `styles.css` from the latest release and drop them in `<vault>/.obsidian/plugins/ctos-map/`, then enable the plugin.
+
+## 📜 Licence
+
+**PolyForm Strict 1.0.0.** Free to use for noncommercial purposes. Not free to redistribute or remix. Full text in [LICENSE](LICENSE). Copyright (c) 2026 Precious Olives.
+
+---
+
+*Not affiliated with or endorsed by Obsidian, or any game or media franchise. Just a note-taker with a theme problem.*

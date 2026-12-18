@@ -26,7 +26,7 @@ const DEFAULTS = {
 };
 const SETTINGS = [
   ['SYSTEM', 'Colours', { k: 'palette', n: 'Palette', t: 'choice', o: Object.entries(PALETTES).map(([v, p]) => [v, p.n]) }],
-  ['SYSTEM', 'Colours', { k: 'bg', n: 'Background', t: 'choice', o: [['black', 'BLACK'], ['navy', 'NAVY'], ['grid', 'CTOS GRID'], ['holo', 'HOLO CITY'], ['milanimg', 'MILAN MAP (IMAGE)'], ['milan', 'HOLO MAP (GENERATED)'], ['city', 'SOLID CITY']] }],
+  ['SYSTEM', 'Colours', { k: 'bg', n: 'Background', t: 'choice', o: [['black', 'BLACK'], ['navy', 'NAVY'], ['grid', 'CTOS GRID'], ['holo', 'HOLO CITY'], ['milanimg', 'MILAN MAP'], ['milan', 'HOLO MAP'], ['city', 'SOLID CITY']] }],
   ['DISPLAY', 'Grid', { k: 'gridStrength', n: 'Grid strength', t: 'slider', min: 5, max: 100, u: '%' }],
   ['DISPLAY', 'Grid', { k: 'gridFollow', n: 'Grid follows panning', t: 'toggle' }],
   ['DISPLAY', 'City', { k: 'cityDim', n: 'City brightness', t: 'slider', min: 10, max: 100, u: '%' }],
@@ -44,7 +44,7 @@ const SETTINGS = [
   ['DISPLAY', 'Screen', { k: 'scanlines', n: 'Scanlines', t: 'toggle' }],
   ['DISPLAY', 'Screen', { k: 'vignette', n: 'Vignette', t: 'toggle' }],
   ['DISPLAY', 'Screen', { k: 'hatch', n: 'Hatched tags', t: 'toggle' }],
-  ['DISPLAY', 'Screen', { k: 'rings', n: 'Ring guides', t: 'toggle' }],
+  ['DISPLAY', 'Screen', { k: 'rings', n: 'Reticle lines', t: 'toggle' }],
   ['DISPLAY', 'Glitch', { k: 'glitch', n: 'Signal glitch', t: 'toggle' }],
   ['DISPLAY', 'Glitch', { k: 'glitchRate', n: 'Glitch rate', t: 'slider', min: 5, max: 100 }],
   ['MOTION', 'Movement', { k: 'drift', n: 'Idle drift', t: 'slider', min: 0, max: 100 }],
@@ -126,7 +126,7 @@ class CtosView extends ItemView {
     this.S[k] = v; this.plugin.saveSettings();
     if (k === 'palette' || k === 'bg' || ['scanlines', 'vignette'].includes(k)) this.applyLook();
     if (k === 'rings') this.btns.rings.toggleClass('on', v);
-    if (k === 'names') this.btns.names.toggleClass('on', v !== 'off');
+    if (k === 'names') this.btns.names.toggleClass('on', v === 'all');
     if (k === 'layout') this.btns.view.setText('VIEW ' + v.toUpperCase().slice(0, 3));
     if (k === 'mapImage') { this.mapImg = null; this.mapImgState = null; }
     if (def && def.re === 'build') this.build(); else if (def && def.re === 'alpha') this.alpha = 1;
@@ -168,8 +168,8 @@ class CtosView extends ItemView {
     const rt = h('div', 'ctos-right', null, top);
     this.liveEl = h('span', 'ctos-live', 'LIVE ' + new Date().toTimeString().slice(0, 8), rt);
     const mk = (key, label, fn) => { const b = h('button', 'ctos-btn', label, rt); b.addEventListener('click', fn); this.btns[key] = b; return b; };
-    mk('rings', 'RINGS', () => this.set('rings', !this.S.rings)).toggleClass('on', this.S.rings);
-    mk('names', 'NAMES', () => this.cycleNames()).toggleClass('on', this.S.names !== 'off');
+    mk('rings', 'RETICLE', () => this.set('rings', !this.S.rings)).toggleClass('on', this.S.rings);
+    mk('names', 'NAMES', () => this.cycleNames()).toggleClass('on', this.S.names === 'all');
     mk('view', 'VIEW ' + this.S.layout.toUpperCase().slice(0, 3), () => this.cycleView());
     mk('tour', 'TOUR', () => this.toggleTour());
     mk('help', '?', () => this.helpEl.toggleClass('open', !this.helpEl.hasClass('open')));
@@ -181,7 +181,7 @@ class CtosView extends ItemView {
     this.setEl = h('div', 'ctos-set', null, ui); this.buildSettings();
     this.helpEl = h('div', 'ctos-help', null, this.contentEl);
     const hb = h('div', '', null, this.helpEl);
-    [['/', 'Search notes'], ['O', 'Cycle layout view'], ['A', 'Auto tour of folders'], ['N', 'Cycle names'], ['R', 'Ring guides'], ['H', 'Hide interface'], ['S', 'Settings'], ['ESC', 'Close panels']].forEach(([k, d]) => { const l = h('div', '', null, hb); l.style.cssText = 'border:0;padding:0;min-width:0;display:block'; h('b', '', k, l); l.append(d); });
+    [['/', 'Search notes'], ['O', 'Cycle layout view'], ['A', 'Auto tour of folders'], ['N', 'Show all names'], ['R', 'Reticle lines'], ['H', 'Hide interface'], ['S', 'Settings'], ['ESC', 'Close panels']].forEach(([k, d]) => { const l = h('div', '', null, hb); l.style.cssText = 'border:0;padding:0;min-width:0;display:block'; h('b', '', k, l); l.append(d); });
     this.helpEl.addEventListener('click', () => this.helpEl.removeClass('open'));
   }
   buildSettings() {
@@ -267,7 +267,7 @@ class CtosView extends ItemView {
   }
   pick(n) { this.flyTo(n); this.resEl.style.display = 'none'; if (n.file) { this.focus = n; this.focusUntil = performance.now() + 4000; } }
   flyTo(n) { this.camT = { x: -n.x, y: -n.y, k: Math.max(this.cam.k, 1.5) }; }
-  cycleNames() { const o = ['near', 'all', 'off']; this.set('names', o[(o.indexOf(this.S.names) + 1) % 3]); this.renderSettingBody(); }
+  cycleNames() { this.set('names', this.S.names === 'all' ? 'near' : 'all'); this.renderSettingBody(); }
   cycleView() { this.set('layout', this.S.layout === 'network' ? 'radial' : 'network', { re: 'alpha' }); this.renderSettingBody(); }
   toggleTour() { this.tour = !this.tour; this.btns.tour.toggleClass('on', this.tour); this.nextTour = 0; if (!this.tour) { this.focus = null; this.camT = { x: 0, y: 0, k: 0.9 }; } }
   openFile(f) { const ws = this.app.workspace, m = this.S.openIn; ws.getLeaf(m === 'same' ? false : m === 'split' ? 'split' : 'tab').openFile(f); }
